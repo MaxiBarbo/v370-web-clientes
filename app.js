@@ -295,7 +295,7 @@ $('clear-request').onclick = () => {
 
 $('review-button').onclick=openReview;
  $('review-button').hidden=true; // Review is reached through the final step button; avoid duplicate CTA
-$('request').onsubmit=async e=>{e.preventDefault();if(busy||!validate())return;busy=true;$('send').disabled=true;$('form-status').textContent=say('Simulando envío…','Simulating submission…');try{await new Promise(resolve=>setTimeout(resolve,850));submittedWhatsappUrl=whatsappUrl();summary($('success-summary'),false);resetRequest();$('request-layout').hidden=true;$('success').hidden=false;$('success-title').focus({preventScroll:true});$('success').scrollIntoView({block:'center',behavior:reduced.matches?'auto':'smooth'});}finally{busy=false;$('send').disabled=false;$('form-status').textContent='';}};
+// v370: el envio real se gestiona en consulta-web.js.
 $('new-request').onclick=()=>{$('success').hidden=true;$('request-layout').hidden=false;$('brand').focus();};
 $('tracking').onsubmit=async e=>{e.preventDefault();const button=$('tracking').querySelector('button');button.disabled=true;$('tracking-result').textContent=say('Consultando…','Checking…');try{await new Promise(resolve=>setTimeout(resolve,600));$('tracking-result').textContent=say('Servidor del taller pendiente de conexión. El código ingresado se conserva.','Workshop server is not connected yet. Your code has been kept.');}finally{button.disabled=false;}};
 // Scroll progress uses layout coordinates, independent of animated transforms.
