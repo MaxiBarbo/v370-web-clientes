@@ -101,3 +101,42 @@
 [data-theme=light] #tracking .v370-track-contact svg{stroke:#15803D}
 @media(max-width:440px){#tracking .v370-track-identity{padding:12px 10px;gap:10px}#tracking .v370-track-device{padding:2px 0 2px 9px;gap:7px}#tracking .v370-track-brand,#tracking .v370-track-device svg{width:25px;height:28px}#tracking .v370-track-who strong{font-size:18px}#tracking .v370-track-who span{font-size:13px}#tracking .v370-track-hero{padding:12px;gap:10px}#tracking .v370-track-hero-icon{width:50px;height:50px}#tracking .v370-track-hero-icon svg{width:30px;height:30px}#tracking .v370-track-hero-copy{padding-left:10px}#tracking .v370-track-hero h3{font-size:24px}#tracking .v370-track-hero p{font-size:13px}#tracking .v370-track-step{grid-template-columns:36px minmax(0,1fr) 19px;gap:10px;min-height:45px}#tracking .v370-track-marker{width:36px;height:36px}#tracking .v370-track-step:not(:last-child)::after{left:23px;top:39px}#tracking .v370-track-label{font-size:15px}}
 @media(max-width:320px){#tracking .v370-track-identity{grid-template-columns:1fr}#tracking .v370-track-device{border-left:0;border-top:1px solid var(--track-gold-edge);padding:8px 0 0}}
+
+/* 11B.7.3R.3 — escala compacta, solo dimensiones. */
+#tracking .v370-tracking-timeline{margin-top:12px;padding-top:12px}
+#tracking .v370-track-identity{padding:10px 13px;gap:10px;margin-bottom:10px}
+#tracking .v370-track-who{gap:2px}
+#tracking .v370-track-who strong{font-size:clamp(17px,1.4vw,21px)}
+#tracking .v370-track-who span{font-size:13px}
+#tracking .v370-track-device{gap:9px;padding:2px 0 2px 11px}
+#tracking .v370-track-device svg,#tracking .v370-track-brand{width:27px;height:29px}
+#tracking .v370-track-brand-name{font-size:13px}
+#tracking .v370-track-model{font-size:clamp(15px,1.25vw,18px)}
+#tracking .v370-track-profile-note{margin:-2px 0 10px}
+#tracking .v370-track-hero{gap:12px;padding:11px;margin-bottom:10px}
+#tracking .v370-track-hero-icon{width:48px;height:48px;border-radius:11px}
+#tracking .v370-track-hero-icon svg{width:27px;height:27px}
+#tracking .v370-track-hero-copy{padding-left:11px}
+#tracking .v370-track-hero h3{font-size:clamp(21px,2vw,28px)}
+#tracking .v370-track-hero p{font-size:13px;margin-top:4px}
+#tracking .v370-track-step{grid-template-columns:32px minmax(0,1fr) 17px;gap:12px;min-height:40px;padding:3px 9px 3px 6px}
+#tracking .v370-track-marker{width:32px;height:32px;border-radius:8px}
+#tracking .v370-track-marker svg{width:20px;height:20px}
+#tracking .v370-track-step:not(:last-child)::after{left:21px;top:35px;bottom:-5px}
+#tracking .v370-track-label{font-size:14px}
+#tracking .v370-track-position{width:15px;height:15px}
+#tracking .v370-track-contact{min-height:44px;padding:8px 10px;font-size:14px;margin-top:11px;gap:9px}
+#tracking .v370-track-contact svg{width:20px;height:20px}
+#tracking .v370-track-note{margin-top:5px}
+@media(max-width:440px){
+ #tracking .v370-track-identity{padding:9px;gap:8px}
+ #tracking .v370-track-device{padding:2px 0 2px 8px;gap:7px}
+ #tracking .v370-track-device svg,#tracking .v370-track-brand{width:24px;height:26px}
+ #tracking .v370-track-hero{gap:9px;padding:10px}
+ #tracking .v370-track-hero-icon{width:42px;height:42px}
+ #tracking .v370-track-hero-icon svg{width:25px;height:25px}
+ #tracking .v370-track-hero-copy{padding-left:9px}
+ #tracking .v370-track-hero h3{font-size:22px}
+ #tracking .v370-track-step{gap:9px}
+}
+@media(max-width:320px){#tracking .v370-track-device{padding:8px 0 0}}
