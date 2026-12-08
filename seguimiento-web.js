@@ -99,8 +99,7 @@
       const list=node('ol','v370-track-steps');
       for(let i=0;i<stages.length;i++){
         const [state,es,,,path]=stages[i];const li=node('li','v370-track-step'+(i===current?' is-current':i<current?' is-before has-progress':' is-after'));
-        li.setAttribute('data-v370-stage',stageKeys[i]);
-        if(i===current)li.setAttribute('aria-current','step');
+        if(i===current){li.setAttribute('data-v370-stage',stageKeys[i]);li.setAttribute('aria-current','step');}
         li.append(marker(path,'v370-track-marker'),node('strong','v370-track-label',tr(i===0?'Recepcionado':es,labels.get(state))));
         const dot=node('span','v370-track-position');dot.setAttribute('aria-hidden','true');li.append(dot);list.append(li);
       }
