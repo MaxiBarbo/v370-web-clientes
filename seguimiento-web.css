@@ -140,3 +140,26 @@
  #tracking .v370-track-step{gap:9px}
 }
 @media(max-width:320px){#tracking .v370-track-device{padding:8px 0 0}}
+
+/* 11B.7.3R.5 — paleta de estados de la APK, sin cambios de dimensiones. */
+#tracking [data-v370-stage="received"]{--stage-color:#FF6675;--stage-rgb:255,102,117;--stage-light:#A32238;--stage-light-rgb:163,34,56}
+#tracking [data-v370-stage="diagnosis"]{--stage-color:#C69AFF;--stage-rgb:198,154,255;--stage-light:#6934A5;--stage-light-rgb:105,52,165}
+#tracking [data-v370-stage="quoted"]{--stage-color:#FFD166;--stage-rgb:255,209,102;--stage-light:#805600;--stage-light-rgb:128,86,0}
+#tracking [data-v370-stage="repair"]{--stage-color:#57D7F5;--stage-rgb:87,215,245;--stage-light:#006581;--stage-light-rgb:0,101,129}
+#tracking [data-v370-stage="ready"]{--stage-color:#6BE6A0;--stage-rgb:107,230,160;--stage-light:#17693E;--stage-light-rgb:23,105,62}
+#tracking [data-v370-stage="delivered"]{--stage-color:#729BFF;--stage-rgb:114,155,255;--stage-light:#2855AD;--stage-light-rgb:40,85,173}
+#tracking [data-v370-stage="cancelled"]{--stage-color:#C1CBD8;--stage-rgb:193,203,216;--stage-light:#46566A;--stage-light-rgb:70,86,106}
+#tracking [data-v370-stage]{--stage-ink:var(--stage-color);--stage-tint:var(--stage-rgb)}
+[data-theme=light] #tracking [data-v370-stage]{--stage-ink:var(--stage-light);--stage-tint:var(--stage-light-rgb)}
+#tracking .v370-track-hero[data-v370-stage]{border-color:var(--stage-ink);background:linear-gradient(118deg,rgba(var(--stage-tint),.09),transparent 65%),var(--track-hero-surface);box-shadow:inset 0 1px 9px rgba(var(--stage-tint),.07)}
+#tracking .v370-track-hero[data-v370-stage] h3{color:var(--stage-ink)}
+#tracking .v370-track-hero[data-v370-stage] .v370-track-hero-copy{border-color:rgba(var(--stage-tint),.58)}
+#tracking .v370-track-hero[data-v370-stage] .v370-track-hero-icon{color:var(--stage-ink);border-color:var(--stage-ink)}
+#tracking .v370-track-step[data-v370-stage].is-current{background:rgba(var(--stage-tint),.10);border-color:rgba(var(--stage-tint),.43)}
+#tracking .v370-track-step[data-v370-stage].is-current .v370-track-label{color:var(--stage-ink)}
+#tracking .v370-track-step[data-v370-stage].is-current .v370-track-marker{color:var(--stage-ink);border-color:var(--stage-ink)}
+#tracking .v370-track-step[data-v370-stage].is-current .v370-track-position{border-color:var(--stage-ink);background:radial-gradient(circle,var(--stage-ink) 0 38%,transparent 42%)}
+/* Earlier positions are not proof of completed events; keep hollow rings. */
+#tracking .v370-track-step[data-v370-stage].is-before .v370-track-marker{color:var(--stage-ink)}
+#tracking .v370-track-step[data-v370-stage].is-before .v370-track-position{border-color:var(--stage-ink)}
+#tracking .v370-track-step[data-v370-stage].has-progress::after{background:var(--stage-ink)}

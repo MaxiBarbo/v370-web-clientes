@@ -32,6 +32,7 @@
     ['Listo para retirar','Listo para retirar','Tu equipo está listo para retirar.','Your device is ready for pickup.','M4 8h16v13H4z M8 8V6a4 4 0 0 1 8 0v2 M8 14l3 3 5-5'],
     ['Entregado','Entregado','Tu equipo ya fue entregado. Gracias por confiar en nosotros.','Your device has been delivered. Thank you for trusting us.','M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20 M7 12l3 3 7-7']
   ];
+  const stageKeys=['received','diagnosis','quoted','repair','ready','delivered'];
   const node = (tag,cls,text) => {
     const e = document.createElement(tag); if(cls) e.className=cls;
     if(text!==undefined) e.textContent=text; return e;
@@ -89,6 +90,7 @@
     device.append(deviceText);head.append(who,device);panel.append(head);
     if(!f)panel.append(node('p','v370-track-profile-note',tr('Los datos del cliente y del equipo aún no están disponibles.','Customer and device details are not available yet.')));
     const hero=node('div','v370-track-hero'+(current<0?' is-cancelled':''));
+    hero.setAttribute('data-v370-stage',current<0?'cancelled':stageKeys[current]);
     const desc=node('div','v370-track-hero-copy');
     desc.append(node('h3','',tr(view.state,labels.get(view.state))),node('p','',current<0?tr('La reparación fue cancelada. Contactanos para más información.','The repair was cancelled. Contact us for more information.'):tr(stages[current][2],stages[current][3])));
     hero.append(marker(current<0?'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20 M8 8l8 8 M16 8l-8 8':stages[current][4],'v370-track-hero-icon'),desc);panel.append(hero);
@@ -97,6 +99,7 @@
       const list=node('ol','v370-track-steps');
       for(let i=0;i<stages.length;i++){
         const [state,es,,,path]=stages[i];const li=node('li','v370-track-step'+(i===current?' is-current':i<current?' is-before has-progress':' is-after'));
+        li.setAttribute('data-v370-stage',stageKeys[i]);
         if(i===current)li.setAttribute('aria-current','step');
         li.append(marker(path,'v370-track-marker'),node('strong','v370-track-label',tr(i===0?'Recepcionado':es,labels.get(state))));
         const dot=node('span','v370-track-position');dot.setAttribute('aria-hidden','true');li.append(dot);list.append(li);
