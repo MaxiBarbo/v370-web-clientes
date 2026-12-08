@@ -1,0 +1,4 @@
+/* Scope all new styling to the existing tracking form. */
+#tracking #v370-tracking-status[hidden] { display: none !important; }
+#tracking #v370-tracking-status:not([hidden]) { display: block; margin-block-start: .8rem; overflow-wrap: anywhere; }
+#tracking #v370-tracking-status[data-kind="state"] { font-size: 1.25rem; font-weight: 700; padding-block: .65rem; }
