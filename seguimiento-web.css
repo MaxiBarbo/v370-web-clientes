@@ -142,7 +142,7 @@
 @media(max-width:320px){#tracking .v370-track-device{padding:8px 0 0}}
 
 /* 11B.7.3R.7 — color exclusivo del estado actual, sin cambios de dimensiones. */
-#tracking :is(.v370-track-hero,.v370-track-step.is-current)[data-v370-stage="received"]{--stage-color:#FF6675;--stage-rgb:255,102,117;--stage-light:#A32238;--stage-light-rgb:163,34,56}
+#tracking :is(.v370-track-hero,.v370-track-step.is-current)[data-v370-stage="received"]{--stage-color:#F5F1E8;--stage-rgb:245,241,232;--stage-light:#625D50;--stage-light-rgb:98,93,80}
 #tracking :is(.v370-track-hero,.v370-track-step.is-current)[data-v370-stage="diagnosis"]{--stage-color:#C69AFF;--stage-rgb:198,154,255;--stage-light:#6934A5;--stage-light-rgb:105,52,165}
 #tracking :is(.v370-track-hero,.v370-track-step.is-current)[data-v370-stage="quoted"]{--stage-color:#FFD166;--stage-rgb:255,209,102;--stage-light:#805600;--stage-light-rgb:128,86,0}
 #tracking :is(.v370-track-hero,.v370-track-step.is-current)[data-v370-stage="repair"]{--stage-color:#57D7F5;--stage-rgb:87,215,245;--stage-light:#006581;--stage-light-rgb:0,101,129}
