@@ -1,4 +1,4 @@
-// v370 11B.7.3R: text-only tracking, no document or photo retrieval.
+// v370 11B.7.3R.1 — approved web tracking; only presentation, no media.
 (() => {
   'use strict';
   const form = document.getElementById('tracking');
@@ -59,23 +59,35 @@
     panel.replaceChildren();
     panel.hidden=view?.kind!=='state'; if(panel.hidden)return;
     const current=stages.findIndex(s=>s[0]===view.state),f=view.ficha;
+    // The identity card remains in place, even for a status-only order.
+    // Never invent customer or device data; the API is the only source.
+    const head=node('div','v370-track-identity'+(f?'':' is-unavailable'));
+    const who=node('div','v370-track-who');
+    who.append(node('strong','',f?tr('Hola, ','Hello, ')+f.nombre:tr('Cliente','Customer')),
+      node('span','',f?tr('Orden ','Order ')+f.orden:tr('Orden: no disponible','Order: unavailable')));
+    const device=node('div','v370-track-device');
+    const phone=()=>glyph('M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z M10 18h4');
+    const brandName=f?.marca.trim().toLowerCase()||'';
+    // Same bundled SVG files used by the existing brands section in app.js.
+    // A fixed allowlist prevents server data from supplying any URL.
+    const brandAssets=new Map([['apple','apple'],['iphone','apple'],['samsung','samsung'],['motorola','motorola'],['xiaomi','xiaomi']]);
+    const slug=brandAssets.get(brandName);
+    if(slug){
+      const img=node('img','v370-track-brand');img.alt='';img.src='assets/'+slug+'.svg';
+      img.addEventListener('error',()=>{if(img.parentNode===device)img.replaceWith(phone());},{once:true});
+      device.append(img);
+    }else device.append(phone());
+    const deviceText=node('span','v370-track-device-text');
     if(f){
-      const head=node('div','v370-track-identity');
-      const who=node('div','v370-track-who');who.append(node('strong','',tr('Hola, ','Hello, ')+f.nombre),node('span','',tr('Orden ','Order ')+f.orden));
-      const device=node('div','v370-track-device');
-      // Reuse existing brand assets when present, otherwise use a neutral phone icon.
-      const brandName=f.marca.trim().toLowerCase();
-      const known=typeof document.querySelectorAll==='function'?[...document.querySelectorAll('.brand img')].find(img=>(img.alt||'').trim().toLowerCase()===brandName):null;
-      if(known){const img=node('img','v370-track-brand');img.src=known.getAttribute('src');img.alt='';device.append(img);}
-      else if(brandName==='apple'){
-        const svg=glyph('M17.05 12.54c.03 3.08 2.7 4.1 2.73 4.12-.02.07-.43 1.48-1.42 2.94-.86 1.26-1.75 2.51-3.16 2.54-1.38.02-1.82-.82-3.4-.82-1.57 0-2.06.79-3.37.84-1.36.05-2.38-1.36-3.25-2.61-1.77-2.56-3.13-7.24-1.31-10.4.9-1.57 2.51-2.56 4.25-2.59 1.33-.03 2.58.89 3.39.89.81 0 2.33-1.1 3.93-.94.67.03 2.55.27 3.76 2.04-.1.06-2.24 1.31-2.22 3.99zM14.4 4.82c.72-.87 1.2-2.08 1.07-3.28-1.04.04-2.3.69-3.05 1.57-.67.77-1.26 2.01-1.1 3.19 1.16.09 2.36-.59 3.08-1.48z');svg.setAttribute('class','v370-track-apple');device.append(svg);
-      }else device.append(glyph('M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z M10 18h4'));
-      const deviceText=node('span','v370-track-device-text');deviceText.append(node('strong','',f.modelo.toLowerCase().startsWith(brandName+' ')?f.modelo:f.marca+' '+f.modelo));
-      device.append(deviceText);
-      head.append(who,device);panel.append(head);
-    }else{
-      panel.append(node('p','v370-track-profile-note',tr('Los datos del cliente y del equipo aún no están disponibles.','Customer and device details are not available yet.')));
-    }
+      const brand=slug==='apple'?'Apple':f.marca;
+      let model=f.modelo;
+      // Avoid duplicate brand names when the catalog already includes them.
+      if(model.toLowerCase().startsWith(brand.toLowerCase()+' '))model=model.slice(brand.length+1);
+      if(brandName!=='iphone'&&model.toLowerCase().startsWith(brandName+' '))model=model.slice(brandName.length+1);
+      deviceText.append(node('span','v370-track-brand-name',brand),node('strong','v370-track-model',model));
+    }else deviceText.append(node('span','v370-track-brand-name',tr('Equipo','Device')),node('strong','v370-track-model',tr('No disponible','Unavailable')));
+    device.append(deviceText);head.append(who,device);panel.append(head);
+    if(!f)panel.append(node('p','v370-track-profile-note',tr('Los datos del cliente y del equipo aún no están disponibles.','Customer and device details are not available yet.')));
     const hero=node('div','v370-track-hero'+(current<0?' is-cancelled':''));
     const desc=node('div','v370-track-hero-copy');
     desc.append(node('h3','',tr(view.state,labels.get(view.state))),node('p','',current<0?tr('La reparación fue cancelada. Contactanos para más información.','The repair was cancelled. Contact us for more information.'):tr(stages[current][2],stages[current][3])));

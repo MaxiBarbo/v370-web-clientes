@@ -1,4 +1,4 @@
-/* 11B.7.3R — text-only refinement; existing background and map unchanged. */
+/* 11B.7.3R.1 — approved tracking card only; original site backdrop and layout preserved. */
 #seguimiento {--track-gold:#D1AF75;--track-card:rgba(25,48,60,.62);--track-idle:rgba(125,151,164,.42);}
 [data-theme=light] #seguimiento {--track-gold:#8C632B;--track-card:rgba(219,234,241,.65);--track-idle:rgba(68,98,111,.38);}
 #seguimiento [hidden]{display:none!important}
@@ -42,27 +42,62 @@
 
 #tracking .v370-track-contact{display:flex;justify-content:center;align-items:center;gap:9px}#tracking .v370-track-contact svg{width:22px;height:22px;fill:none;stroke:#25b968;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 
-/* Refined tracking card only; translucent surfaces retain the site backdrop. */
-#tracking .v370-track-identity{padding:13px 14px;border:1px solid var(--track-gold);border-radius:14px;background:rgba(13,30,39,.18)}
-#tracking .v370-track-who strong{font-size:clamp(17px,1.4vw,21px);line-height:1.25}
-#tracking .v370-track-device{padding-block:4px}
-#tracking .v370-track-device>svg:not(.v370-track-apple){color:var(--accent)}
-#tracking .v370-track-hero{border-color:var(--track-gold);background:linear-gradient(115deg,rgba(37,90,112,.20),var(--track-card) 48%,rgba(16,49,65,.28))}
-#tracking .v370-track-hero:not(.is-cancelled) h3{color:var(--track-gold)}
-#tracking .v370-track-hero.is-cancelled{border-color:var(--edge)}
+
+/* Approved reference: luminous champagne accents, cyan glyphs, glass surfaces.
+   No decorative background, no changes to the map or form. */
+#tracking .v370-tracking-timeline{
+ --track-gold:#F3D2A0;--track-gold-bright:#FFE7BF;--track-gold-edge:#D1AF75;
+ --track-hero-surface:rgba(10,35,47,.37);--track-current:rgba(35,87,107,.18);
+ --track-icon-edge:rgba(187,207,219,.64);--track-track:rgba(166,187,198,.52);
+}
+[data-theme=light] #tracking .v370-tracking-timeline{
+ --track-gold:#805522;--track-gold-bright:#805522;--track-gold-edge:#9C743B;
+ --track-hero-surface:rgba(232,243,247,.52);--track-current:rgba(0,122,158,.09);
+ --track-icon-edge:rgba(60,91,106,.5);--track-track:rgba(68,98,111,.38);
+}
+#tracking .v370-track-identity{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:14px;padding:15px 17px;border:1px solid var(--track-gold-edge);border-radius:14px;background:rgba(9,26,35,.20);margin:0 0 16px}
+#tracking .v370-track-who{gap:4px}
+#tracking .v370-track-who strong{font-size:clamp(19px,1.55vw,24px);font-weight:750;line-height:1.18}
+#tracking .v370-track-who span{font-size:15px;font-weight:400;line-height:1.3}
+#tracking .v370-track-device{gap:12px;padding:3px 0 3px 15px;border-left:1px solid var(--track-gold-edge);border-top:0;align-self:stretch}
+#tracking .v370-track-device svg,#tracking .v370-track-brand{width:34px;height:36px;flex:none;color:var(--accent)}
+#tracking .v370-track-brand{filter:invert(1)}
+#tracking .v370-track-device-text{gap:1px;line-height:1.18}
+#tracking .v370-track-brand-name{font-size:14px;font-weight:500;color:var(--text)}
+#tracking .v370-track-model{font-size:clamp(16px,1.45vw,21px);font-weight:750;overflow-wrap:anywhere}
+#tracking .v370-track-identity.is-unavailable .v370-track-model,#tracking .v370-track-identity.is-unavailable .v370-track-who strong{color:var(--muted);font-weight:600}
+#tracking .v370-track-profile-note{font-size:12px;margin:-5px 0 14px;color:var(--muted)}
+#tracking .v370-track-hero{gap:15px;padding:16px;border:1px solid var(--track-gold-edge);border-radius:14px;background:linear-gradient(118deg,rgba(16,94,125,.17),transparent 43%,rgba(15,91,120,.10)),var(--track-hero-surface);box-shadow:inset 0 1px 9px rgba(102,199,232,.09);margin-bottom:14px}
+#tracking .v370-track-hero-icon{width:65px;height:65px;border:1.5px solid var(--track-gold);border-radius:14px;background:rgba(9,25,34,.26);color:var(--accent);box-shadow:none}
+#tracking .v370-track-hero-icon svg{width:36px;height:36px;stroke-width:1.9}
+#tracking .v370-track-hero-copy{border-color:var(--track-gold-edge);padding-left:15px}
+#tracking .v370-track-hero h3{color:var(--track-gold-bright);font-size:clamp(25px,2.3vw,34px);font-weight:750;letter-spacing:-.45px}
+#tracking .v370-track-hero p{font-size:15px;line-height:1.4;margin:6px 0 0}
+#tracking .v370-track-hero.is-cancelled{border-color:var(--edge);box-shadow:none}
+#tracking .v370-track-hero.is-cancelled h3{color:var(--text)}
+#tracking .v370-track-hero.is-cancelled .v370-track-hero-icon{color:#e47e77;border-color:#e47e77}
 #tracking .v370-track-steps{padding:0 2px}
-#tracking .v370-track-step{grid-template-columns:34px minmax(0,1fr) 16px;gap:12px;min-height:44px;padding:5px 8px 5px 0;border:1px solid transparent;border-radius:10px}
-#tracking .v370-track-step:not(:last-child)::after{left:16px;top:39px;bottom:-6px;z-index:0}
-#tracking .v370-track-marker{position:relative;z-index:1}
-#tracking .v370-track-step.is-current{background:rgba(67,145,173,.10);border-color:var(--edge)}
-#tracking .is-current .v370-track-label{color:var(--track-gold);font-weight:750}
-#tracking .is-current .v370-track-marker{color:var(--accent);border-color:var(--track-gold)}
-#tracking .v370-track-position{width:13px;height:13px;border:1px solid var(--track-idle);border-radius:50%;justify-self:end}
-#tracking .is-before .v370-track-position{border-color:transparent}
-#tracking .is-current .v370-track-position{border-color:var(--accent);background:radial-gradient(circle,var(--accent) 0 39%,transparent 46%)}
-#tracking .v370-track-contact{border-color:var(--track-gold);border-radius:999px;background:transparent;min-height:46px}
-#tracking .v370-track-contact svg{stroke:#25b968}
-#tracking .v370-track-profile-note{font-size:13px;margin:0 0 12px;color:var(--muted)}
-[data-theme=light] #tracking .v370-track-identity{background:rgba(255,255,255,.32)}
-[data-theme=light] #tracking .v370-track-hero{background:var(--track-card)}
-@media(max-width:440px){#tracking .v370-track-identity{padding:11px 12px}#tracking .v370-track-device{padding:8px 0 0}#tracking .v370-track-step{gap:9px}#tracking .v370-track-hero h3{font-size:21px}}
+#tracking .v370-track-step{grid-template-columns:40px minmax(0,1fr) 21px;gap:16px;min-height:49px;padding:4px 10px 4px 6px;border:1px solid transparent;border-radius:11px}
+#tracking .v370-track-step:not(:last-child)::after{left:25px;top:43px;bottom:-6px;width:2px;background:var(--track-track);z-index:0}
+#tracking .v370-track-step.has-progress::after{background:var(--track-gold)}
+#tracking .v370-track-marker{width:40px;height:40px;border-color:var(--track-icon-edge);background:rgba(12,30,39,.38);border-radius:10px;position:relative;z-index:1}
+#tracking .v370-track-marker svg{width:24px;height:24px}
+#tracking .v370-track-label{font-size:16px;font-weight:600;line-height:1.25}
+#tracking .v370-track-step.is-current{background:var(--track-current);border-color:rgba(102,199,232,.16)}
+#tracking .is-current .v370-track-marker{color:var(--accent);border:1.5px solid var(--track-gold);box-shadow:none}
+#tracking .is-current .v370-track-label{color:var(--track-gold-bright);font-weight:750}
+#tracking .is-after .v370-track-label{font-weight:500;color:var(--muted)}
+#tracking .v370-track-position{width:19px;height:19px;border:1.5px solid var(--track-track);border-radius:50%;justify-self:end;position:relative}
+/* A prior position is not a verified event: rings, not completion checks. */
+#tracking .is-before .v370-track-position{border-color:var(--accent)}
+#tracking .is-current .v370-track-position{border-color:var(--accent);background:radial-gradient(circle,var(--accent) 0 38%,transparent 42%)}
+#tracking .v370-track-contact{border-color:var(--track-gold-edge);border-radius:999px;background:rgba(9,26,35,.15);min-height:49px;font-size:16px;margin-top:16px;gap:12px}
+#tracking .v370-track-contact svg{stroke:#25D366;width:24px;height:24px}
+#tracking .v370-track-note{font-size:11px;margin:8px 0 0}
+[data-theme=light] #tracking .v370-track-identity{background:rgba(255,255,255,.30)}
+[data-theme=light] #tracking .v370-track-marker,[data-theme=light] #tracking .v370-track-hero-icon{background:rgba(255,255,255,.36)}
+[data-theme=light] #tracking .v370-track-brand{filter:none}
+[data-theme=light] #tracking .v370-track-contact{background:rgba(255,255,255,.25)}
+[data-theme=light] #tracking .v370-track-contact svg{stroke:#15803D}
+@media(max-width:440px){#tracking .v370-track-identity{padding:12px 10px;gap:10px}#tracking .v370-track-device{padding:2px 0 2px 9px;gap:7px}#tracking .v370-track-brand,#tracking .v370-track-device svg{width:25px;height:28px}#tracking .v370-track-who strong{font-size:18px}#tracking .v370-track-who span{font-size:13px}#tracking .v370-track-hero{padding:12px;gap:10px}#tracking .v370-track-hero-icon{width:50px;height:50px}#tracking .v370-track-hero-icon svg{width:30px;height:30px}#tracking .v370-track-hero-copy{padding-left:10px}#tracking .v370-track-hero h3{font-size:24px}#tracking .v370-track-hero p{font-size:13px}#tracking .v370-track-step{grid-template-columns:36px minmax(0,1fr) 19px;gap:10px;min-height:45px}#tracking .v370-track-marker{width:36px;height:36px}#tracking .v370-track-step:not(:last-child)::after{left:23px;top:39px}#tracking .v370-track-label{font-size:15px}}
+@media(max-width:320px){#tracking .v370-track-identity{grid-template-columns:1fr}#tracking .v370-track-device{border-left:0;border-top:1px solid var(--track-gold-edge);padding:8px 0 0}}
