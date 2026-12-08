@@ -1,4 +1,4 @@
-/* 11B.7.1 — approved 2B.3, scope strictly to tracking. */
+/* 11B.7.3R — text-only refinement; existing background and map unchanged. */
 #seguimiento {--track-gold:#D1AF75;--track-card:rgba(25,48,60,.62);--track-idle:rgba(125,151,164,.42);}
 [data-theme=light] #seguimiento {--track-gold:#8C632B;--track-card:rgba(219,234,241,.65);--track-idle:rgba(68,98,111,.38);}
 #seguimiento [hidden]{display:none!important}
@@ -29,37 +29,40 @@
 #tracking .v370-track-step:not(:last-child)::after{content:'';position:absolute;left:16px;top:34px;bottom:0;width:2px;background:var(--track-idle)}
 #tracking .v370-track-step.has-progress::after{background:var(--track-gold)}
 #tracking .v370-track-marker{width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--track-idle);border-radius:9px;color:var(--accent);background:var(--track-card)}
-#tracking .v370-track-marker svg,#tracking .v370-track-quote-toggle svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#tracking .v370-track-marker svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
 #tracking .v370-track-label{font-size:14px;font-weight:500;color:var(--text);overflow-wrap:anywhere}
 #tracking .is-after .v370-track-marker,#tracking .is-after .v370-track-label{color:var(--muted)}
 #tracking .is-current .v370-track-marker{border-color:var(--track-gold);box-shadow:none}
 #tracking .is-current .v370-track-label{font-weight:750}
-#tracking .v370-track-quote{min-width:0;max-width:100%}
-#tracking .v370-track-quote-toggle{display:flex;gap:10px;width:100%;align-items:center;text-align:left;min-height:54px;background:var(--track-card);color:var(--text);border:1px solid var(--edge);border-radius:10px;padding:10px}
-#tracking .v370-track-quote-toggle svg{color:var(--accent)}
-#tracking .v370-track-quote-toggle span{display:grid;gap:3px;min-width:0}
-#tracking .v370-track-quote-toggle strong{font-size:14px;font-weight:600}
-#tracking .v370-track-quote-toggle small{font-size:13px;color:var(--accent);text-decoration:underline}
-#tracking .v370-track-pdf{margin-top:6px;min-width:0;overflow:hidden;border-radius:8px;border:1px solid var(--edge)}
-#tracking .v370-track-pdf iframe{display:block;width:100%;height:400px;border:0;background:#fff}
-#tracking .v370-track-download{display:block;padding:8px;color:var(--accent);text-align:center;font-size:13px}
 #tracking .v370-track-note{font-size:11px;color:var(--muted);margin:6px 0 0}
 #tracking .v370-track-contact{display:block;text-align:center;border:1px solid var(--edge);border-radius:10px;padding:11px;margin-top:13px;font-weight:650;color:var(--text)}
-#seguimiento .v370-track-gallery{min-width:0;padding:14px}
-#seguimiento .v370-track-gallery-head{display:block;width:100%;text-align:left;color:var(--text);background:none;border:0;padding:0 0 12px;font-weight:650;font-size:14px}
-#seguimiento .v370-track-photo-main{aspect-ratio:4/3;border:1px solid var(--edge);border-radius:9px;overflow:hidden;background:var(--track-card);display:grid;place-items:center}
-#seguimiento .v370-track-photo-main img{width:100%;height:100%;object-fit:contain;min-width:0;min-height:0}
-#seguimiento .v370-track-thumbs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:7px}
-#seguimiento .v370-track-thumb{aspect-ratio:4/3;min-width:0;overflow:hidden;display:grid;place-items:center;background:var(--track-card);border:1px solid var(--edge);border-radius:6px;color:var(--muted);padding:0}
-#seguimiento .v370-track-thumb.is-selected{border-color:var(--accent);box-shadow:none}
-#seguimiento .v370-track-thumb img{width:100%;height:100%;object-fit:cover}
-#seguimiento .v370-track-photo-count{margin:6px 0 0;text-align:center;font-size:12px}
-#seguimiento .v370-track-retry{background:none;border:0;color:var(--accent);padding:12px;text-decoration:underline}
-@media(min-width:800px){#seguimiento .tracking-layout{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr)}#tracking .v370-track-lower.has-pdf{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}#tracking .v370-track-quote{border-left:1px solid var(--edge);padding-left:12px}}
-@media(min-width:1200px){#seguimiento .tracking-layout:has(>.v370-track-gallery:not([hidden])){grid-template-columns:minmax(0,1.9fr) minmax(0,.95fr) minmax(0,1fr);gap:12px}}
-@media(min-width:800px) and (max-width:1199px){#seguimiento .tracking-layout:has(>.v370-track-gallery:not([hidden])) #tracking{grid-row:span 2}#seguimiento .v370-track-gallery{grid-column:2}}
+@media(min-width:800px){#seguimiento .tracking-layout{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr)}}
 @media(min-width:1000px){#tracking{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.66fr);gap:8px 12px;align-items:center}#tracking>label{grid-column:1/-1;margin:0}#tracking>#code{grid-column:1}#tracking>button[type=submit]{grid-column:2;margin:0;min-width:0;padding-inline:10px}#tracking>#v370-tracking-status,#tracking>.v370-tracking-timeline{grid-column:1/-1}}
-@media(max-width:440px){#tracking .v370-track-identity{grid-template-columns:1fr;gap:8px}#tracking .v370-track-device{border-left:0;border-top:1px solid var(--edge);padding:8px 0 0}#tracking .v370-track-hero{gap:10px;padding:12px}#tracking .v370-track-hero-icon{width:48px;height:48px}#tracking .v370-track-hero-copy{padding-left:10px}#tracking .v370-track-pdf iframe{height:360px}}
+@media(max-width:440px){#tracking .v370-track-identity{grid-template-columns:1fr;gap:8px}#tracking .v370-track-device{border-left:0;border-top:1px solid var(--edge);padding:8px 0 0}#tracking .v370-track-hero{gap:10px;padding:12px}#tracking .v370-track-hero-icon{width:48px;height:48px}#tracking .v370-track-hero-copy{padding-left:10px}}
 
 #tracking .v370-track-contact{display:flex;justify-content:center;align-items:center;gap:9px}#tracking .v370-track-contact svg{width:22px;height:22px;fill:none;stroke:#25b968;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-#tracking{container-type:inline-size}@container (max-width:420px){#tracking .v370-track-lower.has-pdf{grid-template-columns:minmax(0,1fr)}#tracking .v370-track-quote{border-left:0;padding-left:0}}
+
+/* Refined tracking card only; translucent surfaces retain the site backdrop. */
+#tracking .v370-track-identity{padding:13px 14px;border:1px solid var(--track-gold);border-radius:14px;background:rgba(13,30,39,.18)}
+#tracking .v370-track-who strong{font-size:clamp(17px,1.4vw,21px);line-height:1.25}
+#tracking .v370-track-device{padding-block:4px}
+#tracking .v370-track-device>svg:not(.v370-track-apple){color:var(--accent)}
+#tracking .v370-track-hero{border-color:var(--track-gold);background:linear-gradient(115deg,rgba(37,90,112,.20),var(--track-card) 48%,rgba(16,49,65,.28))}
+#tracking .v370-track-hero:not(.is-cancelled) h3{color:var(--track-gold)}
+#tracking .v370-track-hero.is-cancelled{border-color:var(--edge)}
+#tracking .v370-track-steps{padding:0 2px}
+#tracking .v370-track-step{grid-template-columns:34px minmax(0,1fr) 16px;gap:12px;min-height:44px;padding:5px 8px 5px 0;border:1px solid transparent;border-radius:10px}
+#tracking .v370-track-step:not(:last-child)::after{left:16px;top:39px;bottom:-6px;z-index:0}
+#tracking .v370-track-marker{position:relative;z-index:1}
+#tracking .v370-track-step.is-current{background:rgba(67,145,173,.10);border-color:var(--edge)}
+#tracking .is-current .v370-track-label{color:var(--track-gold);font-weight:750}
+#tracking .is-current .v370-track-marker{color:var(--accent);border-color:var(--track-gold)}
+#tracking .v370-track-position{width:13px;height:13px;border:1px solid var(--track-idle);border-radius:50%;justify-self:end}
+#tracking .is-before .v370-track-position{border-color:transparent}
+#tracking .is-current .v370-track-position{border-color:var(--accent);background:radial-gradient(circle,var(--accent) 0 39%,transparent 46%)}
+#tracking .v370-track-contact{border-color:var(--track-gold);border-radius:999px;background:transparent;min-height:46px}
+#tracking .v370-track-contact svg{stroke:#25b968}
+#tracking .v370-track-profile-note{font-size:13px;margin:0 0 12px;color:var(--muted)}
+[data-theme=light] #tracking .v370-track-identity{background:rgba(255,255,255,.32)}
+[data-theme=light] #tracking .v370-track-hero{background:var(--track-card)}
+@media(max-width:440px){#tracking .v370-track-identity{padding:11px 12px}#tracking .v370-track-device{padding:8px 0 0}#tracking .v370-track-step{gap:9px}#tracking .v370-track-hero h3{font-size:21px}}
