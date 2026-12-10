@@ -44,12 +44,12 @@ async function rateKey(secret,ip,window) {
   const bytes=new Uint8Array(await crypto.subtle.sign('HMAC',key,encode.encode(`v370:lookup-rate:v1:${window}:${ip}`)));
   return Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
 }
-async function limitLookup(request,env,secret) {
+async function limitLookup(request,env,secret,globalShort=false) {
   // Only Cloudflare's client IP header; no trust in X-Forwarded-For.
   const ip=request.headers.get('cf-connecting-ip');
   if(!ip || ip.length>64 || !/^[0-9a-f:.]+$/i.test(ip)) return fail(503,'servicio_temporalmente_no_disponible');
   const now=Date.now(), window=Math.floor(now/WINDOW_MS);
-  const key=await rateKey(secret,ip.toLowerCase(),window);
+  const key=await rateKey(secret,globalShort ? "global-short-v1" : ip.toLowerCase(),window);
   // Single guarded write; a rejected request cannot increment a saturated counter.
   const row=await env.DB.prepare(`INSERT INTO seguimiento_limites (clave,ventana,intentos) VALUES (?,?,1) ON CONFLICT(clave) DO UPDATE SET intentos=seguimiento_limites.intentos+1 WHERE seguimiento_limites.ventana=excluded.ventana AND seguimiento_limites.intentos < ? RETURNING intentos`).bind(key,window,RATE_LIMIT).first();
   if(!row) return json(429,{ok:false,error:'demasiadas_consultas'},{'Retry-After':String(Math.max(1,Math.ceil(((window+1)*WINDOW_MS-now)/1000)))});
@@ -66,13 +66,16 @@ async function lookup(request,env) {
   const limited=await limitLookup(request,env,secret);
   if(limited) return limited;
   const {codigo}=await read(request,['codigo']);
-  if(SHORT.test(codigo.toUpperCase())) {
-    const row=await env.DB.prepare('SELECT p.estado FROM seguimiento_alias a JOIN seguimiento_publico p ON p.codigo_hash=a.codigo_hash WHERE a.alias=? AND p.estado IS NOT NULL').bind(codigo.toUpperCase()).first();
-    if(!row) return fail(404,'seguimiento_no_disponible');
-    if(!STATES.has(row.estado)) return fail(503,'servicio_temporalmente_no_disponible');
-    return json(200,{ok:true,estado:LABEL[row.estado]??row.estado});
+  const isShort=SHORT.test(codigo.toUpperCase());
+  // Shared cap for short lookups, in addition to the existing per-IP cap.
+  // Uses the same atomic counter and cleanup; no extra schema required.
+  if(isShort){
+    const globalLimited=await limitLookup(request,env,secret,true);
+    if(globalLimited) return globalLimited;
   }
-  const row=await env.DB.prepare('SELECT p.estado,f.ficha_json FROM seguimiento_publico p LEFT JOIN seguimiento_ficha f ON f.codigo_hash=p.codigo_hash WHERE p.codigo_hash = ? AND p.estado IS NOT NULL').bind(await hash(codigo)).first();
+  const row=isShort
+    ? await env.DB.prepare('SELECT p.estado,f.ficha_json FROM seguimiento_alias a JOIN seguimiento_publico p ON p.codigo_hash=a.codigo_hash LEFT JOIN seguimiento_ficha f ON f.codigo_hash=p.codigo_hash WHERE a.alias=? AND p.estado IS NOT NULL').bind(codigo.toUpperCase()).first()
+    : await env.DB.prepare('SELECT p.estado,f.ficha_json FROM seguimiento_publico p LEFT JOIN seguimiento_ficha f ON f.codigo_hash=p.codigo_hash WHERE p.codigo_hash = ? AND p.estado IS NOT NULL').bind(await hash(codigo)).first();
   if(!row) return fail(404,'seguimiento_no_disponible');
   if(!STATES.has(row.estado)) return fail(503,'servicio_temporalmente_no_disponible');
   const result={ok:true,estado:LABEL[row.estado]??row.estado};

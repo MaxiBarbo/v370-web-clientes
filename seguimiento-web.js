@@ -89,7 +89,7 @@
       deviceText.append(node('span','v370-track-brand-name',brand),node('strong','v370-track-model',model));
     }else deviceText.append(node('span','v370-track-brand-name',tr('Equipo','Device')),node('strong','v370-track-model',tr('No disponible','Unavailable')));
     device.append(deviceText);head.append(who,device);panel.append(head);
-    if(!f)panel.append(node('p','v370-track-profile-note',view.short?tr('Código corto: solo muestra el estado. Usá el código largo para consultar la ficha.','Short code: status only. Use the long code to view the profile.'):tr('Los datos del cliente y del equipo aún no están disponibles.','Customer and device details are not available yet.')));
+    if(!f)panel.append(node('p','v370-track-profile-note',tr('Los datos del cliente y del equipo aún no están disponibles.','Customer and device details are not available yet.')));
     const hero=node('div','v370-track-hero'+(current<0?' is-cancelled':''));
     hero.setAttribute('data-v370-stage',current<0?'cancelled':stageKeys[current]);
     const desc=node('div','v370-track-hero-copy');
@@ -148,7 +148,7 @@
       if(data?.ok!==true||typeof data.estado!=='string'||!labels.has(data.estado)){show('error');return;}
       const keys=Object.keys(data);const ficha=keys.length===3&&keys.includes('ficha')?profile(data.ficha):null;
       if(keys.length!==2&&!ficha){show('error');return;}
-      show('state',data.estado,short.test(codigo)?null:ficha,short.test(codigo));
+      show('state',data.estado,ficha,short.test(codigo));
     } catch (_) {
       if (active === controller) show('error');
     } finally {

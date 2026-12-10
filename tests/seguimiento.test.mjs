@@ -37,7 +37,7 @@ test('profile retry canonical, stale/conflicting revision rejected; clear retain
 test('revocation atomically deletes profile and prevents reactivation',async()=>{const {env,sql}=setup();await put(env,'Pendiente',1);await profilePut(env,1);assert.equal((await put(env,null,2)).status,200);assert.equal(sql.prepare('select count(*) n from seguimiento_ficha').get().n,0);assert.equal((await profilePut(env,2)).status,409);assert.equal((await lookup(env)).status,404);assert.equal((await put(env,'Reparación',3)).status,409);});
 test('profile code isolation and no public timestamp/contact or asset identifiers',async()=>{const {env,sql}=setup();await put(env,'Pendiente',1);await put(env,'Pendiente',1,other);await profilePut(env,1);assert.deepEqual(await (await lookup(env,other)).json(),{ok:true,estado:'Recibido'});const r=await lookup(env);assert.match(r.headers.get('cache-control'),/no-store/);const b=await r.json();assert.deepEqual(Object.keys(b.ficha).sort(),['nombre','orden','marca','modelo','presupuesto','fotos'].sort());assert.equal(sql.prepare('select codigo_hash from seguimiento_ficha').get().codigo_hash.length,64);});
 
-test('short alias stable, authenticated, status only and revoked with original',async()=>{
+test('short alias stable, authenticated, same approved profile and revoked with original',async()=>{
   const {env,sql}=setup();
   const allocate=(c=code,t=TOKEN)=>send(env,'PUT',{codigo:c,alias:true},t);
   assert.equal((await allocate()).status,404);
@@ -46,9 +46,10 @@ test('short alias stable, authenticated, status only and revoked with original',
   const a=await (await allocate()).json();assert.match(a.alias,/^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{6}$/);
   assert.deepEqual(await (await allocate()).json(),a);
   await send(env,'PUT',{codigo:code,revision:1,ficha:{nombre:'Ana',orden:'A-001',marca:'Samsung',modelo:'S22'}},TOKEN);
-  assert.deepEqual(await (await lookup(env,a.alias.toLowerCase())).json(),{ok:true,estado:'Recibido'});
+  assert.deepEqual(await (await lookup(env,a.alias.toLowerCase())).json(),await (await lookup(env,code)).json());
   assert.equal((await put(env,'Reparación',2,a.alias)).status,400);
-  await put(env,'Reparación',2);assert.deepEqual(await (await lookup(env,a.alias)).json(),{ok:true,estado:'En reparación'});
+  await put(env,'Reparación',2);assert.deepEqual(await (await lookup(env,a.alias)).json(),await (await lookup(env,code)).json());
+  await profilePut(env,2,null);assert.deepEqual(await (await lookup(env,a.alias)).json(),{ok:true,estado:'En reparación'});
   await put(env,null,3);assert.equal((await lookup(env,a.alias)).status,404);assert.equal((await allocate()).status,404);
   assert.equal(sql.prepare('SELECT count(*) n FROM seguimiento_alias').get().n,1);
 });
@@ -61,3 +62,5 @@ test('collision retries without overwriting a different order',async(t)=>{
   assert.equal((await (await lookup(env,a.alias)).json()).estado,'Recibido');
   assert.equal((await (await lookup(env,b.alias)).json()).estado,'En reparación');
 });
+
+test('short lookup global cap counts misses across IPs, leaves long lookup available and resets',async(t)=>{let now=120000;t.mock.method(Date,'now',()=>now);const {env}=setup();for(let i=1;i<=15;i++)assert.equal((await send(env,'POST',{codigo:'K7M4XP'},undefined,HOST,API_URL,'203.0.113.'+i)).status,404);assert.equal((await send(env,'POST',{codigo:'K7M4XP'},undefined,HOST,API_URL,'203.0.113.20')).status,429);assert.equal((await lookup(env)).status,404);now+=60000;assert.equal((await lookup(env,'K7M4XP')).status,404);});
