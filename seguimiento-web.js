@@ -7,13 +7,14 @@
   const button = form?.querySelector('button[type="submit"]');
   if (!form || !input || !result || !button) return;
   const valid = /^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{20}$/;
+  const short = /^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{6}$/;
   const labels = new Map([
     ['Recibido','Received'], ['En diagnóstico','In diagnosis'],
     ['Presupuestado','Quote prepared'], ['En reparación','Being repaired'],
     ['Listo para retirar','Ready for pickup'], ['Entregado','Delivered'], ['Cancelado','Cancelled']
   ]);
   const messages = {
-    invalid: ['Ingresá el código completo de 20 caracteres que te entregó el taller.','Enter the complete 20-character code provided by the workshop.'],
+    invalid: ['Ingresá el código de 6 o 20 caracteres que te entregó el taller.','Enter the 6- or 20-character code provided by the workshop.'],
     pending: ['Consultando estado…','Checking status…'],
     missing: ['El seguimiento no está disponible para ese código. Verificalo o contactá al taller.','Tracking is unavailable for that code. Check it or contact the workshop.'],
     error: ['No pudimos consultar el estado. Volvé a intentarlo más tarde.','We could not check the status. Please try again later.'],
@@ -88,7 +89,7 @@
       deviceText.append(node('span','v370-track-brand-name',brand),node('strong','v370-track-model',model));
     }else deviceText.append(node('span','v370-track-brand-name',tr('Equipo','Device')),node('strong','v370-track-model',tr('No disponible','Unavailable')));
     device.append(deviceText);head.append(who,device);panel.append(head);
-    if(!f)panel.append(node('p','v370-track-profile-note',tr('Los datos del cliente y del equipo aún no están disponibles.','Customer and device details are not available yet.')));
+    if(!f)panel.append(node('p','v370-track-profile-note',view.short?tr('Código corto: solo muestra el estado. Usá el código largo para consultar la ficha.','Short code: status only. Use the long code to view the profile.'):tr('Los datos del cliente y del equipo aún no están disponibles.','Customer and device details are not available yet.')));
     const hero=node('div','v370-track-hero'+(current<0?' is-cancelled':''));
     hero.setAttribute('data-v370-stage',current<0?'cancelled':stageKeys[current]);
     const desc=node('div','v370-track-hero-copy');
@@ -114,11 +115,11 @@
     result.textContent=!view?'':view.kind==='state'?tr(view.state,labels.get(view.state)):tr(...messages[view.kind]);
     result.hidden=!view;result.dataset.kind=view?.kind||'';drawTimeline();
   };
-  const show=(kind,state,ficha=null)=>{view={kind,state,ficha};render();};
+  const show=(kind,state,ficha=null,short=false)=>{view={kind,state,ficha,short};render();};
   const reset=()=>{if(active)active.abort();active=null;button.disabled=false;view=null;render();};
   const normalize = raw => {
     const compact = raw.trim().toUpperCase().replace(/[\s-]/g,'');
-    return valid.test(compact) ? compact.match(/.{4}/g).join('-') : null;
+    return short.test(compact) ? compact : valid.test(compact) ? compact.match(/.{4}/g).join('-') : null;
   };
   input.addEventListener('input',reset);
   form.addEventListener('reset',reset);
@@ -147,7 +148,7 @@
       if(data?.ok!==true||typeof data.estado!=='string'||!labels.has(data.estado)){show('error');return;}
       const keys=Object.keys(data);const ficha=keys.length===3&&keys.includes('ficha')?profile(data.ficha):null;
       if(keys.length!==2&&!ficha){show('error');return;}
-      show('state',data.estado,ficha);
+      show('state',data.estado,short.test(codigo)?null:ficha,short.test(codigo));
     } catch (_) {
       if (active === controller) show('error');
     } finally {

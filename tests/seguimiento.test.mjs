@@ -6,9 +6,10 @@ const {onRequest}=await import('data:text/javascript;base64,'+Buffer.from(await 
 const schema=await readFile(new URL('../sql/11b3_seguimiento_publico.sql',import.meta.url),'utf8');
 const rateSchema=await readFile(new URL('../sql/11b6_seguimiento_limites.sql',import.meta.url),'utf8');
 const profileSchema=await readFile(new URL('../sql/11b7_seguimiento_ficha.sql',import.meta.url),'utf8');
+const aliasSchema=await readFile(new URL('../sql/11b8_seguimiento_corto.sql',import.meta.url),'utf8');
 const HOST='https://v370.pages.dev', API_URL=HOST+'/api/seguimiento', TOKEN='a'.repeat(64), INQUIRY='c'.repeat(64), IP='203.0.113.7';
 const code='2345-6789-ABCD-EFGH-JKLM', other='2345-6789-ABCD-EFGH-JKLN';
-function setup(){const sql=new DatabaseSync(':memory:');sql.exec(schema);sql.exec(schema);sql.exec(rateSchema);sql.exec(rateSchema);sql.exec(profileSchema);sql.exec(profileSchema);let calls=0, trackingCalls=0;const env={V370_APK_TOKEN:INQUIRY,V370_TRACKING_PUBLISH_TOKEN:TOKEN,DB:{prepare(q){calls++;if(q.includes('seguimiento_publico'))trackingCalls++;return{bind(...args){return{async run(){let r=sql.prepare(q).run(...args);return{success:true,meta:{changes:Number(r.changes)}}},async first(){return sql.prepare(q).get(...args)??null}}}}}}};return{sql,env,calls:()=>calls,trackingCalls:()=>trackingCalls};}
+function setup(){const sql=new DatabaseSync(':memory:');sql.exec(schema);sql.exec(schema);sql.exec(rateSchema);sql.exec(rateSchema);sql.exec(profileSchema);sql.exec(profileSchema);sql.exec(aliasSchema);sql.exec(aliasSchema);let calls=0, trackingCalls=0;const env={V370_APK_TOKEN:INQUIRY,V370_TRACKING_PUBLISH_TOKEN:TOKEN,DB:{prepare(q){calls++;if(q.includes('seguimiento_publico'))trackingCalls++;return{bind(...args){return{async run(){let r=sql.prepare(q).run(...args);return{success:true,meta:{changes:Number(r.changes)}}},async first(){return sql.prepare(q).get(...args)??null}}}}}}};return{sql,env,calls:()=>calls,trackingCalls:()=>trackingCalls};}
 function send(env,method,body,token,origin=HOST,url=API_URL,ip=IP){return onRequest({env,request:new Request(url,{method,headers:{'Content-Type':'application/json',Origin:origin,...(ip?{'CF-Connecting-IP':ip}:{}),...(token?{Authorization:'Bearer '+token}:{})},...(body===undefined?{}:{body:JSON.stringify(body)})})});}
 const put=(env,estado,revision,codigo=code,token=TOKEN)=>send(env,'PUT',{codigo,estado,revision},token);
 const lookup=(env,codigo=code)=>send(env,'POST',{codigo});
@@ -35,3 +36,28 @@ test('profile rejects extra fields, full name, URL, invalid order and media ids'
 test('profile retry canonical, stale/conflicting revision rejected; clear retains revision',async()=>{const {env}=setup();await put(env,'Pendiente',1);assert.equal((await profilePut(env,2)).status,200);assert.equal((await profilePut(env,2,{modelo:ficha.modelo,marca:ficha.marca,orden:ficha.orden,nombre:ficha.nombre})).status,200);assert.equal((await profilePut(env,1)).status,409);assert.equal((await profilePut(env,2,{...ficha,modelo:'iPhone 16'})).status,409);assert.equal((await profilePut(env,3,null)).status,200);assert.deepEqual(await (await lookup(env)).json(),{ok:true,estado:'Recibido'});assert.equal((await profilePut(env,2)).status,409);});
 test('revocation atomically deletes profile and prevents reactivation',async()=>{const {env,sql}=setup();await put(env,'Pendiente',1);await profilePut(env,1);assert.equal((await put(env,null,2)).status,200);assert.equal(sql.prepare('select count(*) n from seguimiento_ficha').get().n,0);assert.equal((await profilePut(env,2)).status,409);assert.equal((await lookup(env)).status,404);assert.equal((await put(env,'Reparación',3)).status,409);});
 test('profile code isolation and no public timestamp/contact or asset identifiers',async()=>{const {env,sql}=setup();await put(env,'Pendiente',1);await put(env,'Pendiente',1,other);await profilePut(env,1);assert.deepEqual(await (await lookup(env,other)).json(),{ok:true,estado:'Recibido'});const r=await lookup(env);assert.match(r.headers.get('cache-control'),/no-store/);const b=await r.json();assert.deepEqual(Object.keys(b.ficha).sort(),['nombre','orden','marca','modelo','presupuesto','fotos'].sort());assert.equal(sql.prepare('select codigo_hash from seguimiento_ficha').get().codigo_hash.length,64);});
+
+test('short alias stable, authenticated, status only and revoked with original',async()=>{
+  const {env,sql}=setup();
+  const allocate=(c=code,t=TOKEN)=>send(env,'PUT',{codigo:c,alias:true},t);
+  assert.equal((await allocate()).status,404);
+  assert.equal((await allocate(code,INQUIRY)).status,401);
+  await put(env,'Pendiente',1);
+  const a=await (await allocate()).json();assert.match(a.alias,/^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{6}$/);
+  assert.deepEqual(await (await allocate()).json(),a);
+  await send(env,'PUT',{codigo:code,revision:1,ficha:{nombre:'Ana',orden:'A-001',marca:'Samsung',modelo:'S22'}},TOKEN);
+  assert.deepEqual(await (await lookup(env,a.alias.toLowerCase())).json(),{ok:true,estado:'Recibido'});
+  assert.equal((await put(env,'Reparación',2,a.alias)).status,400);
+  await put(env,'Reparación',2);assert.deepEqual(await (await lookup(env,a.alias)).json(),{ok:true,estado:'En reparación'});
+  await put(env,null,3);assert.equal((await lookup(env,a.alias)).status,404);assert.equal((await allocate()).status,404);
+  assert.equal(sql.prepare('SELECT count(*) n FROM seguimiento_alias').get().n,1);
+});
+test('collision retries without overwriting a different order',async(t)=>{
+  const {env}=setup();await put(env,'Pendiente',1);await put(env,'Reparación',1,other);
+  let calls=0;t.mock.method(crypto,'getRandomValues',b=>{b.fill(calls++<2?0:1);return b;});
+  const a=await (await send(env,'PUT',{codigo:code,alias:true},TOKEN)).json();
+  const b=await (await send(env,'PUT',{codigo:other,alias:true},TOKEN)).json();
+  assert.notEqual(a.alias,b.alias);assert.equal(calls,3);
+  assert.equal((await (await lookup(env,a.alias)).json()).estado,'Recibido');
+  assert.equal((await (await lookup(env,b.alias)).json()).estado,'En reparación');
+});

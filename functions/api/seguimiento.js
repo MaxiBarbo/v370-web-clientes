@@ -4,6 +4,8 @@ const MAX = 2048;
 const RATE_LIMIT = 15;
 const WINDOW_MS = 60_000;
 const CODE = /^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{4}(?:-[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{4}){4}$/;
+const SHORT = /^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{6}$/;
+const ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
 const STATES = new Set(['Pendiente','Diagnóstico','Presupuestado','Reparación','Listo para retirar','Entregado','Cancelado']);
 const LABEL = {Pendiente:'Recibido','Diagnóstico':'En diagnóstico','Reparación':'En reparación'};
 class Invalid extends Error { constructor(status, message) { super(message); this.status = status; } }
@@ -29,7 +31,7 @@ async function read(request, fields) {
   let p; try { p=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes.subarray(0,size))); } catch {throw new Invalid(400,'json_invalido');}
   const alternatives=Array.isArray(fields[0])?fields:[fields];
   if(!p || typeof p!=='object' || Array.isArray(p) || !alternatives.some(set=>Object.keys(p).length===set.length&&set.every(k=>Object.hasOwn(p,k)))) throw new Invalid(400,'datos_invalidos');
-  if(typeof p.codigo!=='string' || !CODE.test(p.codigo)) throw new Invalid(400,'codigo_invalido');
+  if(typeof p.codigo!=='string' || !(CODE.test(p.codigo) || (request.method==='POST' && SHORT.test(p.codigo.toUpperCase())))) throw new Invalid(400,'codigo_invalido');
   return p;
 }
 function publicationSecret(env) {
@@ -64,6 +66,12 @@ async function lookup(request,env) {
   const limited=await limitLookup(request,env,secret);
   if(limited) return limited;
   const {codigo}=await read(request,['codigo']);
+  if(SHORT.test(codigo.toUpperCase())) {
+    const row=await env.DB.prepare('SELECT p.estado FROM seguimiento_alias a JOIN seguimiento_publico p ON p.codigo_hash=a.codigo_hash WHERE a.alias=? AND p.estado IS NOT NULL').bind(codigo.toUpperCase()).first();
+    if(!row) return fail(404,'seguimiento_no_disponible');
+    if(!STATES.has(row.estado)) return fail(503,'servicio_temporalmente_no_disponible');
+    return json(200,{ok:true,estado:LABEL[row.estado]??row.estado});
+  }
   const row=await env.DB.prepare('SELECT p.estado,f.ficha_json FROM seguimiento_publico p LEFT JOIN seguimiento_ficha f ON f.codigo_hash=p.codigo_hash WHERE p.codigo_hash = ? AND p.estado IS NOT NULL').bind(await hash(codigo)).first();
   if(!row) return fail(404,'seguimiento_no_disponible');
   if(!STATES.has(row.estado)) return fail(503,'servicio_temporalmente_no_disponible');
@@ -100,11 +108,36 @@ async function publishProfile(env,{codigo,revision,ficha}){
   if(!row||row.revision!==revision||row.ficha_json!==serialized)return fail(409,'revision_en_conflicto');
   return json(200,{ok:true,revision});
 }
+// Short aliases are public lookup identifiers, never publication credentials.
+// Only an authenticated publisher can allocate one for an already active code.
+async function allocateAlias(env,codigo) {
+  const key=await hash(codigo);
+  const find=()=>env.DB.prepare('SELECT a.alias FROM seguimiento_alias a JOIN seguimiento_publico p ON p.codigo_hash=a.codigo_hash WHERE a.codigo_hash=? AND p.estado IS NOT NULL').bind(key).first();
+  let row=await find();
+  if(row) return json(200,{ok:true,alias:row.alias});
+  const active=await env.DB.prepare('SELECT estado FROM seguimiento_publico WHERE codigo_hash=? AND estado IS NOT NULL').bind(key).first();
+  if(!active) return fail(404,'seguimiento_no_disponible');
+  for(let i=0;i<12;i++) {
+    const bytes=crypto.getRandomValues(new Uint8Array(6));
+    const alias=Array.from(bytes,b=>ALPHABET[b & 31]).join('');
+    const result=await env.DB.prepare(`INSERT INTO seguimiento_alias(alias,codigo_hash)
+      SELECT ?,codigo_hash FROM seguimiento_publico WHERE codigo_hash=? AND estado IS NOT NULL
+      ON CONFLICT DO NOTHING`).bind(alias,key).run();
+    if(result.success!==true) throw Error('alias_write_failed');
+    row=await find();
+    if(row) return json(200,{ok:true,alias:row.alias});
+  }
+  return fail(503,'servicio_temporalmente_no_disponible');
+}
 async function publish(request,env) {
   const secret=publicationSecret(env);
   if(!secret) return fail(503,'servicio_no_configurado');
   if(!await authorized(request,secret)) return fail(401,'no_autorizado');
-  const payload=await read(request,[['codigo','estado','revision'],['codigo','ficha','revision']]);
+  const payload=await read(request,[['codigo','estado','revision'],['codigo','ficha','revision'],['codigo','alias']]);
+  if(Object.hasOwn(payload,'alias')) {
+    if(payload.alias!==true) return fail(400,'datos_invalidos');
+    return allocateAlias(env,payload.codigo);
+  }
   if(Object.hasOwn(payload,'ficha'))return publishProfile(env,payload);
   const {codigo,estado,revision}=payload;
   if((estado!==null&&!STATES.has(estado))||!Number.isSafeInteger(revision)||revision<1) throw new Invalid(400,'datos_invalidos');
