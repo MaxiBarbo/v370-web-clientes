@@ -89,12 +89,13 @@ async function lookup(request,env) {
 // Only a first name, public order reference and catalog device data. No free notes,
 // contacts, serials, PINs, media URLs or storage identifiers in this phase.
 function validateProfile(p){
-  if(!p||typeof p!=='object'||Array.isArray(p)||Object.keys(p).length!==4||!['nombre','orden','marca','modelo'].every(k=>Object.hasOwn(p,k)))return null;
+  if(!p||typeof p!=='object'||Array.isArray(p)||!(Object.keys(p).length===4||(Object.keys(p).length===5&&Object.hasOwn(p,'diagnostico')))||!['nombre','orden','marca','modelo'].every(k=>Object.hasOwn(p,k)))return null;
   const text=(v,n)=>typeof v==='string'&&v.length>0&&v.length<=n&&v.trim()===v&&/^[\p{L}\p{M}\p{N} .()+_-]+$/u.test(v);
   if(typeof p.nombre!=='string'||p.nombre.length>60||!/^\p{L}[\p{L}\p{M}'’-]*$/u.test(p.nombre))return null;
   if(typeof p.orden!=='string'||! /^[A-Z]+-[0-9]{3,12}$/.test(p.orden)||p.orden.length>40)return null;
   if(!text(p.marca,40)||!text(p.modelo,80))return null;
-  return {nombre:p.nombre,orden:p.orden,marca:p.marca,modelo:p.modelo};
+  if(Object.hasOwn(p,'diagnostico')&&(typeof p.diagnostico!=='string'||!p.diagnostico.length||p.diagnostico.length>200||p.diagnostico.trim()!==p.diagnostico||/[\x00-\x08\x0B-\x1F\x7F]/.test(p.diagnostico)))return null;
+  return {nombre:p.nombre,orden:p.orden,marca:p.marca,modelo:p.modelo,...(Object.hasOwn(p,'diagnostico')?{diagnostico:p.diagnostico}:{})};
 }
 async function publishProfile(env,{codigo,revision,ficha}){
   if(!Number.isSafeInteger(revision)||revision<1)throw new Invalid(400,'datos_invalidos');

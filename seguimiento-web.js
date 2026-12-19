@@ -51,13 +51,21 @@
     if(!data||typeof data!=='object'||Array.isArray(data))return null;
     const keys=['nombre','orden','marca','modelo'];
     const own=k=>Object.prototype.hasOwnProperty.call(data,k);
-    const n=Object.keys(data).length;
+    const hasDiagnosis=own('diagnostico');
+    if(hasDiagnosis&&!bounded(data.diagnostico,200))return null;
+    const n=Object.keys(data).length-(hasDiagnosis?1:0);
     if(!keys.every(own)||!(n===4||(n===6&&own('presupuesto')&&own('fotos')&&data.presupuesto===null&&Array.isArray(data.fotos)&&data.fotos.length===0)))return null;
     if(!bounded(data.nombre,60)||!bounded(data.orden,40)||!bounded(data.marca,40)||!bounded(data.modelo,80))return null;
-    return {nombre:data.nombre,orden:data.orden,marca:data.marca,modelo:data.modelo};
+    return {nombre:data.nombre,orden:data.orden,marca:data.marca,modelo:data.modelo,diagnostico:hasDiagnosis?data.diagnostico:null};
   };
   const marker=(path,cls)=>{const e=node('span',cls);e.append(glyph(path));return e;};
   const drawTimeline=()=>{
+    const diagnosis=document.getElementById('v370-public-diagnosis');
+    if(diagnosis){
+      diagnosis.replaceChildren();
+      diagnosis.hidden=view?.kind!=='state';
+      if(!diagnosis.hidden)diagnosis.append(node('h3','',tr('Diagnóstico técnico','Technical diagnosis')),node('p','',view.ficha?.diagnostico||tr('Aún no hay un diagnóstico registrado.','No diagnosis has been recorded yet.')));
+    }
     panel.replaceChildren();
     panel.hidden=view?.kind!=='state'; if(panel.hidden)return;
     const current=stages.findIndex(s=>s[0]===view.state),f=view.ficha;

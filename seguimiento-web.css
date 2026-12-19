@@ -159,3 +159,8 @@
 #tracking .v370-track-step[data-v370-stage].is-current .v370-track-label{color:var(--stage-ink)}
 #tracking .v370-track-step[data-v370-stage].is-current .v370-track-marker{color:var(--stage-ink);border-color:var(--stage-ink)}
 #tracking .v370-track-step[data-v370-stage].is-current .v370-track-position{border-color:var(--stage-ink);background:radial-gradient(circle,var(--stage-ink) 0 38%,transparent 42%)}
+
+#seguimiento .v370-tracking-side{display:grid;gap:12px;align-content:start;min-width:0}
+#v370-public-diagnosis{padding:16px;min-width:0;overflow-wrap:anywhere}
+#v370-public-diagnosis h3{margin:0 0 8px;color:var(--text)}
+#v370-public-diagnosis p{margin:0;white-space:pre-wrap;color:var(--text)}

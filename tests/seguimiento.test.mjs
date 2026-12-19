@@ -64,3 +64,5 @@ test('collision retries without overwriting a different order',async(t)=>{
 });
 
 test('short lookup global cap counts misses across IPs, leaves long lookup available and resets',async(t)=>{let now=120000;t.mock.method(Date,'now',()=>now);const {env}=setup();for(let i=1;i<=15;i++)assert.equal((await send(env,'POST',{codigo:'K7M4XP'},undefined,HOST,API_URL,'203.0.113.'+i)).status,404);assert.equal((await send(env,'POST',{codigo:'K7M4XP'},undefined,HOST,API_URL,'203.0.113.20')).status,429);assert.equal((await lookup(env)).status,404);now+=60000;assert.equal((await lookup(env,'K7M4XP')).status,404);});
+
+test('public diagnosis edit and clear without status change',async()=>{const {env}=setup();await put(env,'Diagnóstico',1);for(const [revision,f] of [[1,{...ficha,diagnostico:'Cambiar batería'}],[2,{...ficha,diagnostico:'Cambiar pantalla'}],[3,ficha]]){assert.equal((await profilePut(env,revision,f)).status,200);assert.equal((await (await lookup(env)).json()).ficha.diagnostico,f.diagnostico);}assert.equal((await profilePut(env,4,{...ficha,diagnostico:'x'.repeat(201)})).status,400);});
